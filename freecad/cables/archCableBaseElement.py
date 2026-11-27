@@ -294,6 +294,7 @@ class BaseElement(ArchComponent.Component):
 
         pl = obj.Placement
         shapes = []
+        sh = None
         if (hasattr(obj, "Base") and obj.Base is not None):
             # Shape taken from BaseElement
             ArchComponent.Component.execute(self, obj)
@@ -302,13 +303,16 @@ class BaseElement(ArchComponent.Component):
                 # Shape type: Fixed, new shape
                 shapes.extend(self.ExtShape.Solids)
                 self.ExtShape = None
-            else:
-                # Shape type: Fixed
+            elif obj.ExtShapeSolids < len(obj.Shape.Solids):
+                # Shape type: Fixed with modifications
                 shapes.extend(obj.Shape.Solids[:obj.ExtShapeSolids])
-            sh = Part.makeCompound(shapes)
+            if shapes:
+                sh = Part.makeCompound(shapes)
             if obj.Additions or obj.Subtractions:
+                if sh is None:
+                    sh = obj.Shape
                 sh = self.processSubShapes(obj, sh, pl)
-            if not self.sameShapes(sh, obj.Shape):
+            if sh is not None:
                 obj.Shape = sh
             elif obj.Material:
                 # refresh colors

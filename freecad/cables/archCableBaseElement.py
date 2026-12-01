@@ -323,6 +323,23 @@ class BaseElement(ArchComponent.Component):
             self.adjustSnapLines(obj)
         self.setPropertyPresetInLibrary(obj)
 
+    def applyShape(self, obj, shape, placement, allowinvalid=False,
+                   allownosolid=False):
+        """Check the given shape, then assign it to the object.
+        This is a very simplified copy of the ArchComponent.Component method.
+        It is here to avoid removing redundant edges from the shape by the
+        original method, because this would mix up colors from obj.Base.
+        This method should only be used in case of obj.Base is not None.
+        """
+        if shape:
+            if not shape.isNull():
+                if shape.isValid():
+                    if shape.Solids:
+                        if not self.isIdentity(placement):
+                            obj.Placement = placement
+                        obj.Shape = shape
+        # self.computeAreas(obj)
+
     def getPresets(self, obj, presetfiles=presetfiles):
         pkey = type(obj.Proxy).__name__
         updated = lib_cache.updated(pkey)
@@ -730,21 +747,21 @@ class ViewProviderBaseElement(ArchComponent.ViewProviderComponent):
     def updateData(self, obj, prop):
         # FreeCAD.Console.PrintMessage(obj.Label, f"vobj updateData: {prop}\n")
         ArchComponent.ViewProviderComponent.updateData(self, obj, prop)
-        if prop == "ExtColor":
-            if (hasattr(obj.ViewObject, "UseMaterialColor") and not
-               obj.ViewObject.UseMaterialColor) \
-               or \
-               (hasattr(obj.ViewObject, "UseMaterialColor") and
-               obj.ViewObject.UseMaterialColor and not obj.Material):
+        if prop in ["ExtColor", "Material"]:
+            if getattr(obj.ViewObject, "UseMaterialColor", True) and \
+               obj.Material:
+                # process colors with Materials and separation by obj.ExtColor
+                self.colorize(obj)
+            else:
                 # process colors without Materials directly from obj.ExtColor
                 self.colorize_without_material(obj)
-            else:
-                # process colors with Materials from obj.ExtColor
-                self.colorize(obj)
-        if prop in ["Shape", "Material"]:
-            if hasattr(obj.ViewObject, "UseMaterialColor") and \
-               obj.ViewObject.UseMaterialColor:
-                self.colorize(obj)
+        if prop in ["Shape"]:
+            if len(obj.ViewObject.ShapeAppearance) != len(obj.Shape.Faces):
+                if getattr(obj.ViewObject, "UseMaterialColor", True) and \
+                   obj.Material:
+                    self.colorize(obj)
+                else:
+                    self.colorize_without_material(obj)
 
     def onChanged(self, vobj, prop):
         if prop == "UseMaterialColor":
@@ -754,7 +771,7 @@ class ViewProviderBaseElement(ArchComponent.ViewProviderComponent):
                 m = vobj.Object.Material
                 vobj.Object.Material = m
                 self.colorize(vobj.Object)
-            if not vobj.UseMaterialColor or not vobj.Object.Material:
+            else:
                 self.colorize_without_material(vobj.Object)
         ArchComponent.ViewProviderComponent.onChanged(self, vobj, prop)
 
@@ -789,17 +806,8 @@ class ViewProviderBaseElement(ArchComponent.ViewProviderComponent):
         def _convert_materials(matlist):
             new_mlist = []
             for m in matlist:
-                new_m = FreeCAD.Material()
-                if "DiffuseColor" in m.Material:
-                    diff_col = m.Material["DiffuseColor"]
-                    if "(" in diff_col:
-                        col_str_lst = diff_col.strip("()").split(",")
-                        color = tuple([float(f) for f in col_str_lst])
-                    if color and ('Transparency' in m.Material):
-                        t = float(m.Material['Transparency'])/100.0
-                        color = color[:3] + (1.0 - t, )
-                new_m.DiffuseColor = color[:3] + (1.0, )
-                new_m.Transparency = 1.0 - color[3]
+                new_m = FreeCAD.Material(DiffuseColor=m.Color,
+                                         Transparency=m.Transparency/100.0)
                 new_mlist.append(new_m)
             return new_mlist
 
@@ -836,8 +844,11 @@ class ViewProviderBaseElement(ArchComponent.ViewProviderComponent):
 
     def colorize_without_material(self, obj):
         if obj.Base is not None:
-            if hasattr(obj.Base.ViewObject, "ShapeAppearance"):
+            if hasattr(obj.Base.ViewObject, "ShapeAppearance") \
+               and not obj.Base.isDerivedFrom("App::Part"):
                 sapp = obj.Base.ViewObject.ShapeAppearance
+            else:
+                sapp = self.getColorsFromStdPart(obj.Base)
         elif hasattr(obj, "ExtColor") and obj.ExtColor:
             # FreeCAD.Console.PrintMessage(obj.Label, f"BE color w/o mat.\n")
             # obsolete: obj.ViewObject.DiffuseColor = obj.ExtColor
@@ -866,6 +877,27 @@ class ViewProviderBaseElement(ArchComponent.ViewProviderComponent):
         if not self.shapeAppearanceIsSame(obj.ViewObject.ShapeAppearance,
                                           sapp):
             obj.ViewObject.ShapeAppearance = sapp
+
+    def getColorsFromStdPart(self, base):
+        """Get shape appearance from Std_Part.
+        It is searched recursively if it includes other Std_Part containers.
+        """
+        child_mats = []
+        children = getattr(base, "Group", [])
+        for ch in children:
+            if hasattr(ch, "Shape") and not ch.Shape.isNull() \
+               and ch.ViewObject.isVisible():
+                if ch.isDerivedFrom("App::Part"):
+                    ch_sapp = self.getColorsFromStdPart(ch)
+                else:
+                    ch_sapp = ch.ViewObject.ShapeAppearance
+                    if len(ch_sapp) == 1:
+                        ch_sapp = ch_sapp * len(ch.Shape.Faces)
+                child_mats.extend(list(ch_sapp))
+        child_mats = tuple(child_mats)
+        if not child_mats:
+            child_mats = (FreeCAD.Material(),)
+        return child_mats
 
     def shapeAppearanceIsSame(self, sapp1, sapp2):
         def _shapeAppearanceMaterialIsSame(sapp_mat1, sapp_mat2):

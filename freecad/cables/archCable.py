@@ -103,8 +103,20 @@ class ArchCable(ArchCableMainShape):
             obj.addProperty("App::PropertyLength", "StrippedWireLength",
                             "CableShape",
                             QT_TRANSLATE_NOOP(
-                                "App::Property", "Offset from the " +
-                                "bare subwire end to its insulation"))
+                                "App::Property", "Maximum length of the " +
+                                "stripped end of a wire. See also: " +
+                                "StrippedWireLengthLimited"))
+        if "StrippedWireLengthLimited" not in pl:
+            obj.addProperty("App::PropertyBool", "StrippedWireLengthLimited",
+                            "CableShape",
+                            QT_TRANSLATE_NOOP(
+                                "App::Property", "Limiting the length of " +
+                                "the stripped end to the distance between " +
+                                "the last two points of the wire. This " +
+                                "allows, for example, the length of the " +
+                                "stripped wire to be matched to the length " +
+                                "of the connected terminal."))
+            obj.StrippedWireLengthLimited = True
         if "AutoLabelSubLines" not in pl:
             obj.addProperty("App::PropertyBool", "AutoLabelSubLines", "Cable",
                             QT_TRANSLATE_NOOP(
@@ -313,6 +325,8 @@ class ArchCable(ArchCableMainShape):
 
         if not obj.SubProfiles:
             self.updateStartEndOffsets(obj)
+            offset_start, offset_end = self.getOffsetLimits(obj, obj.Base)
+            obj.OffsetStart, obj.OffsetEnd = offset_start, offset_end
             ArchCableMainShape.execute(self, obj)
             main_shape = obj.Shape
             if not obj.Shape.Wires:
@@ -566,27 +580,36 @@ class ArchCable(ArchCableMainShape):
                        len(p.Edges) == 1:
                         # make split profile for two-color insulation
                         p = self.splitProfile(p)
-                    w = obj.SubWires[i].Shape.Wires[0]
+                    subw = obj.SubWires[i]
                     p_in = subprofile.Shape.Wires[1+idxw+sub_qty]
                     # subwire insulation
-                    shapes1.append(self.buildSingleSubShape(obj, p, p_in, w))
+                    shapes1.append(
+                        self.buildSingleSubShape(obj, p, p_in, subw))
                     # bare subwire
-                    shapes2.append(self.buildSingleSubShape(obj, p_in, None,
-                                                            w))
+                    shapes2.append(
+                        self.buildSingleSubShape(obj, p_in, None, subw))
             shapes.extend(shapes1 + shapes2)
         return shapes
 
-    def buildSingleSubShape(self, obj, profile_out, profile_in, wire):
+    def buildSingleSubShape(self, obj, profile_out, profile_in, subwire):
         shape = None
+        wire = subwire.Shape.Wires[0]
         try:
             if profile_in:
-                wire = self.addOffsetToWire(obj, wire)
+                wire = self.addOffsetToWire(obj, subwire)
                 shape = wire.makePipeShell([profile_out], True, False, 2)
                 shape_in = wire.makePipeShell([profile_in], True, False, 2)
                 # version with shell (ensures proper order of faces)
                 # important for two-color insulation
-                face_s = shape.Faces[-2].cut(shape_in.Faces[-2]).Faces[0]
-                face_e = shape.Faces[-1].cut(shape_in.Faces[-1]).Faces[0]
+                cut_s = shape.Faces[-2].cut(shape_in.Faces[-2])
+                cut_e = shape.Faces[-1].cut(shape_in.Faces[-1])
+                print(cut_s, cut_e)
+                if not cut_s.Faces or not cut_e.Faces:
+                    face_s = shape.Faces[-2]
+                    face_e = shape.Faces[-1]
+                else:
+                    face_s = cut_s.Faces[0]
+                    face_e = cut_e.Faces[0]
                 shape = Part.makeSolid(Part.makeShell(shape.Faces[:-2] +
                                        shape_in.Faces[:-2] + [face_s, face_e]))
                 # version with cut (simpler, but gives mixed order of faces)
@@ -594,30 +617,53 @@ class ArchCable(ArchCableMainShape):
             else:
                 shape = wire.makePipeShell([profile_out], True, False, 2)
         except Part.OCCError as err:
-            logmsg(translate("Cables", "unable to build subshape"),
+            logmsg(translate("Cables", "unable to build subshape based " +
+                             "on {} subwire").format(subwire.Label),
                    "E", ModuleName, err, obj.Label)
             wx = Part.Wire(wire.Edges[0])
             shape = wx.makePipeShell([profile_out], True, False, 2)
         return shape
 
-    def addOffsetToWire(self, obj, w):
-        if (w.Length - obj.OffsetEnd.Value) <= 0:
+    def addOffsetToWire(self, obj, subwire, len_tol=tol):
+        w = subwire.Shape.Wires[0]
+        _, offset_end = self.getOffsetLimits(obj, subwire)
+        if (w.Length - offset_end) <= len_tol:
             logmsg(translate(
-                "Cables", "Can't strip the insulation from one of the " +
-                "wires. The tip is too short."),
+                "Cables", "It is not possible to strip the specified length " +
+                "of insulation from the shape based on {} subwire. The tip " +
+                "is too short.").format(subwire.Label),
                 "W", ModuleName, None, obj.Label)
             return w
-        lengths = [w.Length - obj.OffsetEnd.Value, obj.OffsetEnd.Value]
+        lengths = [w.Length - offset_end, offset_end]
         split_wires = wireutils.splitWireByLengths(w, lengths)
         if split_wires is not None:
             w_offset = split_wires[0]
         else:
             logmsg(translate(
                 "Cables", "An error occurred while stripping the insulation " +
-                "from one of the wires."),
+                "from the shape based on {} subwire.").format(subwire.Label),
                 "E", ModuleName, None, obj.Label)
             w_offset = w
         return w_offset
+
+    def getOffsetLimits(self, obj, basewire):
+        """It returns offset limits depending on obj.StrippedWireLengthLimited
+        state. If it is true the limits are calculated from obj.Points
+        for extreme points. Otherwise it returns OffsetStart and OffsetStart
+        values.
+        """
+        offset_s = obj.OffsetStart.Value
+        offset_e = obj.OffsetEnd.Value
+        if obj.StrippedWireLengthLimited:
+            pts = getattr(basewire, "Points", [])
+            if pts:
+                len_start = (pts[1]-pts[0]).Length
+                len_end = (pts[-1]-pts[-2]).Length
+                if obj.OffsetStart.Value > len_start:
+                    offset_s = len_start
+                if obj.OffsetEnd.Value > len_end:
+                    offset_e = len_end
+        return offset_s, offset_e
 
     def readjustEndProfile(self, obj):
         if not hasattr(obj, 'SubProfiles') or len(obj.SubProfiles) < 2:

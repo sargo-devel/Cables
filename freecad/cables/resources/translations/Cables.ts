@@ -445,62 +445,67 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../archCable.py" line="107"/>
-        <source>Offset from the bare subwire end to its insulation</source>
+        <location filename="../../archCable.py" line="108"/>
+        <source>Maximum length of the stripped end of a wire. See also: StrippedWireLengthLimited</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../archCable.py" line="113"/>
+        <location filename="../../archCable.py" line="118"/>
+        <source>Limiting the length of the stripped end to the distance between the last two points of the wire. This allows, for example, the length of the stripped wire to be matched to the length of the connected terminal.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../archCable.py" line="125"/>
         <source>Automatically change labels of all sub lines: base wire, sub profiles, sub wires</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../archCable.py" line="120"/>
+        <location filename="../../archCable.py" line="132"/>
         <source>Changes fillet radius of base object which finally changes fillet radius of a cable</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../archCable.py" line="126"/>
+        <location filename="../../archCable.py" line="138"/>
         <source>Changes fillet radius of all sub wires objects</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../archCable.py" line="132"/>
+        <location filename="../../archCable.py" line="144"/>
         <source>Changes rotation of a cable by changing cable profile attachment offset angle</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../archCable.py" line="138"/>
+        <location filename="../../archCable.py" line="150"/>
         <source>Gauge [mm^2] of conductor wire if profile not used</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../archCable.py" line="144"/>
+        <location filename="../../archCable.py" line="156"/>
         <source>Thickness of single insulation if profile not used</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../archCable.py" line="150"/>
+        <location filename="../../archCable.py" line="162"/>
         <source>Hides shape of all subwires</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../archCable.py" line="155"/>
+        <location filename="../../archCable.py" line="167"/>
         <source>An optional closed profile to base this cable on</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../archCable.py" line="159"/>
+        <location filename="../../archCable.py" line="171"/>
         <source>The length of this cable</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../archCable.py" line="164"/>
+        <location filename="../../archCable.py" line="176"/>
         <source>Type of base wire shape</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../archCable.py" line="172"/>
+        <location filename="../../archCable.py" line="184"/>
         <source>Type of all sub wires shape</source>
         <translation type="unfinished"></translation>
     </message>
@@ -605,11 +610,11 @@
     <message>
         <location filename="../../archCableConnector.py" line="424"/>
         <location filename="../../archCableConduit.py" line="478"/>
-        <location filename="../../archCableBaseElement.py" line="910"/>
+        <location filename="../../archCableBaseElement.py" line="946"/>
         <location filename="../../cableSupport.py" line="44"/>
         <location filename="../../cableSupport.py" line="63"/>
         <location filename="../../archCableLightPoint.py" line="144"/>
-        <location filename="../../archCable.py" line="1036"/>
+        <location filename="../../archCable.py" line="1079"/>
         <location filename="../../archCableBox.py" line="681"/>
         <location filename="../../archElectricalDevice.py" line="221"/>
         <source>No active document. Aborting</source>
@@ -637,7 +642,7 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../archCableBaseElement.py" line="915"/>
+        <location filename="../../archCableBaseElement.py" line="951"/>
         <source>CableBaseElement</source>
         <translation type="unfinished"></translation>
     </message>
@@ -673,79 +678,84 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../cablesEdit.py" line="134"/>
-        <location filename="../../cablesEdit.py" line="141"/>
+        <location filename="../../cablesEdit.py" line="133"/>
+        <location filename="../../cablesEdit.py" line="140"/>
         <source>Delete point</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../cablesEdit.py" line="149"/>
+        <location filename="../../cablesEdit.py" line="148"/>
         <source>Add point</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../cablesEdit.py" line="165"/>
+        <location filename="../../cablesEdit.py" line="164"/>
         <source>Attach point</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../cablesEdit.py" line="170"/>
+        <location filename="../../cablesEdit.py" line="169"/>
         <source>Remove point attachment</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../cablesEdit.py" line="175"/>
+        <location filename="../../cablesEdit.py" line="174"/>
         <source>Make edge horizontal</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../cablesEdit.py" line="180"/>
+        <location filename="../../cablesEdit.py" line="179"/>
         <source>Make edge vertical</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../cablesEdit.py" line="185"/>
+        <location filename="../../cablesEdit.py" line="184"/>
         <source>Make edge coaxial</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../archCableMainShape.py" line="212"/>
-        <location filename="../../archCableMainShape.py" line="288"/>
+        <location filename="../../archCableMainShape.py" line="227"/>
+        <location filename="../../archCableMainShape.py" line="317"/>
         <source>Unable to build the cable base path</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../archCableMainShape.py" line="231"/>
+        <location filename="../../archCableMainShape.py" line="256"/>
         <source>Unable to build the cable profile</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../archCableMainShape.py" line="265"/>
+        <location filename="../../archCableMainShape.py" line="294"/>
         <source>Unable to build the main shape</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../archCableMainShape.py" line="310"/>
+        <location filename="../../archCableMainShape.py" line="337"/>
         <source>Unable to build main shape in mode:</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../archCableMainShape.py" line="318"/>
+        <location filename="../../archCableMainShape.py" line="345"/>
         <source>Building shape in error mode failed (shape is None)!</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../archCableMainShape.py" line="386"/>
+        <location filename="../../archCableMainShape.py" line="352"/>
+        <source>Try to modify the base wire. Hint to troubleshoot the cable main shape creation: set Auto Troubleshoot property to &apos;False&apos;, then Main Shape If Error to &apos;Partial&apos;, recompute and observe the partial shape creation.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../archCableMainShape.py" line="419"/>
         <source>The length of the BiArcs approximated main shape differs by more than 1% from the target. Check properties from &apos;Cable Shape Troubleshooting&apos; group</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../archCableMainShape.py" line="390"/>
+        <location filename="../../archCableMainShape.py" line="423"/>
         <source>A shape approximation was built from BiArcs</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../archCableMainShape.py" line="395"/>
+        <location filename="../../archCableMainShape.py" line="428"/>
         <source>BiArcs main shape approximation failed in mode:</source>
         <translation type="unfinished"></translation>
     </message>
@@ -786,7 +796,7 @@
     </message>
     <message>
         <location filename="../../cablesCommands.py" line="283"/>
-        <location filename="../../archCable.py" line="1045"/>
+        <location filename="../../archCable.py" line="1088"/>
         <location filename="../../cableReports.py" line="580"/>
         <source>Cable</source>
         <translation type="unfinished"></translation>
@@ -995,17 +1005,32 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../archCable.py" line="428"/>
+        <location filename="../../archCable.py" line="444"/>
         <source>Base compound object not continuous or wrong direction of first wire in compound</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../archCable.py" line="595"/>
-        <source>unable to build subshape</source>
+        <location filename="../../archCable.py" line="621"/>
+        <source>unable to build subshape based on {} subwire</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../archCable.py" line="1041"/>
+        <location filename="../../archCable.py" line="634"/>
+        <source>It is not possible to strip the specified length of insulation from the shape based on {} subwire. The tip is too short.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../archCable.py" line="644"/>
+        <source>An error occurred while stripping the insulation from the shape based on {} subwire.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../archCable.py" line="944"/>
+        <source>Cable&apos;s material, {}, is neither Material nor MultiMaterial</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../archCable.py" line="1084"/>
         <source>No base object for cable. Aborting</source>
         <translation type="unfinished"></translation>
     </message>
@@ -1525,12 +1550,12 @@
 <context>
     <name>Cables_Edit</name>
     <message>
-        <location filename="../../cablesEdit.py" line="64"/>
+        <location filename="../../cablesEdit.py" line="66"/>
         <source>Edit</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../cablesEdit.py" line="72"/>
+        <location filename="../../cablesEdit.py" line="74"/>
         <source>Edits the active object.
 Press E or ALT + Left Click or ALT + Left DubleClick
 to display context menu on supported nodes
@@ -2232,6 +2257,14 @@ Useful when adding objects from a document without moving them to the default po
     <message>
         <location filename="../../init_gui.py" line="90"/>
         <source>Draft Tools</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>draft</name>
+    <message>
+        <location filename="../../cablesEdit.py" line="119"/>
+        <source>: this object is not editable</source>
         <translation type="unfinished"></translation>
     </message>
 </context>

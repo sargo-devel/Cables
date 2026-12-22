@@ -929,17 +929,19 @@ class ViewProviderCable(ViewProviderCableMainShape):
         base = getattr(obj, "CloneOf", obj) or obj
         arch_mat = getattr(base, "Material", None)
         if arch_mat is None:
+            same_material = _shapeAppearanceMaterialIsSame(
+                obj.ViewObject.ShapeAppearance[0],
+                base.ViewObject.ShapeAppearance[0])
             # No Material, use the primary color for all faces.
             if len(base.ViewObject.ShapeAppearance) > 1 or not \
-                _shapeAppearanceMaterialIsSame(obj.ViewObject.ShapeAppearance[0],
-                                               base.ViewObject.ShapeAppearance[0]):
+               same_material:
                 obj.ViewObject.ShapeAppearance = \
                     (base.ViewObject.ShapeAppearance[0], )
             return
         if arch_mat.Proxy.Type not in ("MultiMaterial", "Material"):
-            logmsg(
-                translate("Cables", ("Cable's material, {0}, is neither "
-                    "Material nor MultiMaterial")).format(arch_mat.Label),
+            logmsg(translate(
+                "Cables", "Cable's material, {}, is neither " +
+                "Material nor MultiMaterial").format(arch_mat.Label),
                 "E", ModuleName, None, obj.Label)
             return
 
@@ -953,10 +955,12 @@ class ViewProviderCable(ViewProviderCableMainShape):
                 # everything
                 materials = [base_sapp_mat]
 
-            # Cycle through material(s). IDK how the faces can be assumed to be in the "right" order every time?
+            # Cycle through material(s). The faces are kept in the proper order
+            # by ArchCable methods
             n = len(materials)
             sapp.extend(materials[m % n] for m in range(len(solid.Faces)))
-            # For some reason the last face always gets the 1st material
+            # The last face always gets the 1st material to maintain the same
+            # color on the cut faces
             sapp[-1] = materials[0]
 
         if not _shapeAppearanceIsSame(obj.ViewObject.ShapeAppearance, sapp):
@@ -996,21 +1000,25 @@ class ViewProviderCable(ViewProviderCableMainShape):
         return name
 
     def getSolidMaterial(self, obj, arch_mat, mat_name):
-        """Return the 0, 1, or 2 material(s) matching mat_name from the MultiMaterial arch_mat
-           Or just the single material if arch_mat is an ArchMaterial
-           If obj has a non-zero transparency, use that instead of the material transparency. """
-
-        obj_trans = obj.ViewObject.Transparency
+        """Return the 0, 1, or 2 material(s) matching mat_name from the
+        MultiMaterial arch_mat or just the single material if arch_mat
+        is an ArchMaterial.
+        If obj has a non-zero transparency, use that instead of the material
+        transparency.
+        """
         def _toMaterial(mat):
             # Convert ArchMaterial to a FreeCAD.Material
             t = obj_trans if obj_trans > 0 else mat.Transparency
-            return FreeCAD.Material(DiffuseColor=mat.Color, Transparency=t/100.0)
+            return FreeCAD.Material(
+                DiffuseColor=mat.Color, Transparency=t/100.0)
 
+        obj_trans = obj.ViewObject.Transparency
         if arch_mat.Proxy.Type == "Material":
             # There's no name to look up because it's just a single color
             return [_toMaterial(arch_mat)]
 
-        indices = [i for i, name in enumerate(arch_mat.Names) if name == mat_name]
+        indices = [
+            i for i, name in enumerate(arch_mat.Names) if name == mat_name]
         return [_toMaterial(arch_mat.Materials[i]) for i in indices[:2]]
 
 

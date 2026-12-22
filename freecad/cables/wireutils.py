@@ -241,7 +241,7 @@ def reprintSelection(prefix, slist):
         return None
     s = '['
     for i in slist:
-        if type(i) == tuple:
+        if isinstance(i, tuple):
             s += f"({prefix}.{i[0].Name}, {repr(i[1])}), "
         else:
             s += f"{prefix}.{i.Name}, "
